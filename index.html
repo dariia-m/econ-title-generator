@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Quarterly Journal of Questionable Economics</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --paper: #fffdf7;
+    --ink: #1a1410;
+    --red: #8b2500;
+    --red-light: #c4533b;
+    --gold: #b8942e;
+    --gold-light: #d4b44a;
+    --muted: #6b6259;
+    --border: #c9bfae;
+    --highlight: #fff3cc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Crimson Pro', Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  .journal-header {
+    text-align: center;
+    padding: 2.5rem 1rem 1.5rem;
+    border-bottom: 3px double var(--border);
+    background: linear-gradient(180deg, var(--paper) 0%, var(--cream) 100%);
+    position: relative;
+  }
+
+  .journal-header::before,
+  .journal-header::after {
+    content: '◆';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    font-size: 0.9rem;
+    opacity: 0.6;
+  }
+  .journal-header::before { left: 2rem; }
+  .journal-header::after { right: 2rem; }
+
+  .journal-vol {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .journal-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 900;
+    font-size: clamp(1.6rem, 4.5vw, 2.8rem);
+    line-height: 1.15;
+    color: var(--red);
+    letter-spacing: -0.01em;
+    margin-bottom: 0.3rem;
+  }
+
+  .journal-subtitle {
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  .ornament {
+    color: var(--gold);
+    font-size: 1.2rem;
+    margin: 0.6rem 0;
+    opacity: 0.5;
+    letter-spacing: 0.5em;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .paper-card {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    padding: 2.5rem 2.5rem 2rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    transition: box-shadow 0.3s ease;
+  }
+
+  .paper-card:hover {
+    box-shadow: 0 3px 12px rgba(0,0,0,0.09);
+  }
+
+  /* Corner decorations */
+  .paper-card::before {
+    content: '';
+    position: absolute;
+    top: 8px; left: 8px; right: 8px; bottom: 8px;
+    border: 1px solid var(--border);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .paper-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .paper-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .generated-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    font-size: clamp(1.3rem, 3vw, 1.7rem);
+    line-height: 1.35;
+    color: var(--ink);
+    min-height: 4.5rem;
+    display: flex;
+    align-items: center;
+    transition: opacity 0.25s ease;
+  }
+
+  .generated-title.fading { opacity: 0; }
+
+  .meta-line {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.2rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .meta-line .author { font-style: normal; font-weight: 600; color: var(--ink); }
+  .meta-line .journal-ref { color: var(--red); }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+
+  .btn-generate {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: var(--red);
+    color: var(--paper);
+    border: none;
+    padding: 0.9rem 2.2rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-generate:hover {
+    background: var(--red-light);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(139,37,0,0.25);
+  }
+
+  .btn-generate:active {
+    transform: translateY(0);
+  }
+
+  .btn-secondary {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 0.85rem 1.4rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .history-section {
+    margin-top: 2.5rem;
+  }
+
+  .history-header {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .history-header::before,
+  .history-header::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .history-list {
+    list-style: none;
+  }
+
+  .history-item {
+    padding: 0.7rem 0;
+    border-bottom: 1px dotted var(--border);
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: var(--ink);
+    cursor: pointer;
+    transition: color 0.15s;
+    animation: slideIn 0.3s ease-out;
+  }
+
+  .history-item:hover {
+    color: var(--red);
+  }
+
+  .history-item .hist-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--gold);
+    margin-right: 0.6rem;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    padding: 0.7rem 1.5rem;
+    opacity: 0;
+    transition: all 0.35s ease;
+    z-index: 200;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .disclaimer {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    line-height: 1.5;
+  }
+
+  .kbd {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    padding: 0.15rem 0.4rem;
+    border-radius: 2px;
+    vertical-align: middle;
+  }
+
+  @media (max-width: 600px) {
+    .paper-card { padding: 1.8rem 1.5rem 1.5rem; }
+    .journal-header::before, .journal-header::after { display: none; }
+    .controls { flex-direction: column; }
+    .btn-generate, .btn-secondary { width: 100%; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<header class="journal-header">
+  <div class="journal-vol">Vol. XLII &middot; No. 3 &middot; Pages 1&ndash;&infin;</div>
+  <h1 class="journal-title">The Quarterly Journal of<br>Questionable Economics</h1>
+  <div class="journal-subtitle">A Peer-Reviewed* Source of Plausibly Exogenous Nonsense</div>
+  <div class="ornament">&#9830; &#9830; &#9830;</div>
+  <div class="journal-vol">* reviewed by peers who owed us favors</div>
+</header>
+
+<main class="container">
+
+  <div class="controls">
+    <button class="btn-generate" id="generateBtn">Generate Paper Title</button>
+    <button class="btn-secondary" id="copyBtn">Copy to Clipboard</button>
+    <button class="btn-secondary" id="citeBtn">Cite This</button>
+  </div>
+
+  <div class="paper-card" id="paperCard">
+    <div class="paper-label">Featured Article</div>
+    <div class="generated-title" id="titleDisplay">
+      Click "Generate" to produce a groundbreaking contribution to the field.
+    </div>
+    <div class="meta-line" id="metaLine" style="display:none;">
+      <span class="author" id="authorName"></span>
+      <span class="journal-ref" id="journalRef"></span>
+      <span id="yearRef"></span>
+    </div>
+  </div>
+
+  <div style="text-align:center; font-size:0.78rem; color:var(--muted);">
+    Press <span class="kbd">Space</span> for a new title
+  </div>
+
+  <div class="history-section" id="historySection" style="display:none;">
+    <div class="history-header">Previously Published</div>
+    <ol class="history-list" id="historyList"></ol>
+  </div>
+
+  <div class="disclaimer">
+    Any resemblance to actual published papers is purely coincidental and deeply concerning.<br>
+    No p-values were harmed in the making of this generator. Some were, however, suspiciously close to 0.05.
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── WORD BANKS ───────────────────────────────────────────
+
+const X_nouns = [
+  "Avocado Toast Consumption", "Cryptocurrency Volatility", "TikTok Usage",
+  "Pigeon Population Density", "PhD Student Caffeine Intake", "Uber Surge Pricing",
+  "Sourdough Starter Ownership", "Cat Video Viewership", "IKEA Store Openings",
+  "Pumpkin Spice Availability", "Airbnb Listings", "Podcast Subscriptions",
+  "Daylight Saving Time", "WiFi Signal Strength", "Emoji Usage in Emails",
+  "Standing Desk Adoption", "Craft Beer Variety", "Yoga Studio Density",
+  "Electric Scooter Deployment", "Dating App Swiping Behavior",
+  "Houseplant Ownership", "Meal Kit Delivery Services", "Crossfit Gym Openings",
+  "Astrology App Downloads", "Noise-Canceling Headphone Sales",
+  "Kombucha Consumption", "Coworking Space Availability", "Therapy Dog Programs",
+  "Speed Camera Installation", "Farmer's Market Proximity",
+  "Office Thermostat Wars", "Slack Message Frequency", "Zoom Fatigue",
+  "Twitter/X Doomscrolling", "LinkedIn Humblebragging", "ChatGPT Usage",
+  "Oat Milk Adoption", "Vinyl Record Resurgence", "True Crime Podcast Listening",
+  "Boba Tea Shop Openings", "Peloton Subscriptions", "Reddit Karma",
+  "Free Parking Availability", "Street Food Vendor Density",
+  "Academic Conference Catering Quality", "Library Foot Traffic",
+  "Referee Report Turnaround Time", "Seminar Cookie Quality",
+  "Faculty Meeting Duration", "PowerPoint Slide Count"
+];
+
+const Y_outcomes = [
+  "GDP Growth", "Subjective Well-Being", "Voter Turnout", "Labor Productivity",
+  "Housing Prices", "Divorce Rates", "Political Polarization",
+  "Interpersonal Trust", "Nighttime Light Intensity", "Social Mobility",
+  "Crime Rates", "Innovation Output", "Mental Health Outcomes",
+  "Fertility Rates", "Protest Participation", "Tax Compliance",
+  "Educational Attainment", "Life Satisfaction", "Charitable Giving",
+  "Wage Growth", "Migration Patterns", "Environmental Awareness",
+  "Social Capital", "Institutional Quality", "Democratic Backsliding",
+  "Gender Pay Gaps", "Startup Formation", "Income Inequality",
+  "Public Trust in Economists", "Academic Productivity",
+  "Procrastination Levels", "Existential Dread", "Meeting Attendance",
+  "Departmental Morale", "Grant Application Success",
+  "Reviewer Hostility", "Paper Rejection Rates",
+  "Coefficient Significance", "Market Efficiency",
+  "Occupational Choice"
+];
+
+const Z_contexts = [
+  "Swedish Twins", "Italian Municipalities", "Norwegian Fjords",
+  "the 2008 Financial Crisis", "a Volcanic Eruption in Iceland",
+  "German Reunification", "Brazilian Favelas", "Post-Soviet Transition Economies",
+  "Colonial-Era Railroad Networks", "Victorian-Era British Pubs",
+  "Swiss Referenda", "Australian Wildfires", "Dutch Windmill Locations",
+  "Napoleonic Land Reforms", "Chilean Mine Collapses",
+  "Japanese Bullet Train Expansion", "Medieval English Parishes",
+  "Ottoman Empire Tax Records", "the Spanish Flu Pandemic",
+  "Kerala's Land Redistribution", "Prussian Census Data",
+  "a Poorly Timed Power Outage", "a Misplaced Decimal in Government Statistics",
+  "a Surprising Change in IKEA Store Hours",
+  "an Earthquake That Canceled a Football Match",
+  "the Accidental Release of Zoo Animals", "a Nationwide Wi-Fi Outage",
+  "the Great British Bake Off Schedule", "an Unexpected Squirrel Migration",
+  "the Closure of a Beloved Kebab Shop", "a Grad Student's Coding Error",
+  "a Professor's Sabbatical Gone Wrong",
+  "a Controversial Roundabout Construction in the West Midlands",
+  "a Coin Flip by a Drunk Mayor", "the 2024 Leap Day"
+];
+
+const methods = [
+  "A Regression Discontinuity Approach", "A Difference-in-Differences Analysis",
+  "A Shift-Share Instrumental Variables Strategy", "Evidence from a Natural Experiment",
+  "A Synthetic Control Approach", "New Evidence from Matched Employer-Employee Data",
+  "A Bunching Estimation Approach", "A Machine Learning Approach",
+  "A Bayesian Structural Model", "A Field Experiment",
+  "A Triple-Differences Strategy", "A Fuzzy RDD Framework",
+  "An Event Study Approach", "A Bartik Instrument Strategy",
+  "Doubly Robust Estimation", "A LATE Interpretation",
+  "With Heterogeneity-Robust Standard Errors",
+  "Using Newly Digitized Archival Data", "A Randomized Controlled Trial",
+  "An Audit Study", "A Lab-in-the-Field Experiment",
+  "A Leave-One-Out Approach", "A Staggered Treatment Design"
+];
+
+const adjectives = [
+  "Causal", "Heterogeneous", "Quasi-Experimental", "Exogenous", "Plausibly Exogenous",
+  "Endogenous", "Counterfactual", "Robust", "Marginally Significant",
+  "Pre-Registered", "Statistically Significant (p = 0.049)", "Non-Monotonic",
+  "Surprising", "Counterintuitive", "Understudied", "Long-Run",
+  "Intergenerational", "Persistent", "Fleeting", "Nonlinear"
+];
+
+const catchy_starts = [
+  "Money Can't Buy Happiness, But", "It's Complicated:",
+  "When Life Gives You Lemons:", "Against the Grain:",
+  "Between a Rock and a Hard Place:", "The Elephant in the Room:",
+  "Stranger Than Fiction:", "Correlation or Causation?",
+  "Significant at the 10% Level:", "Publish or Perish:",
+  "The Invisible Hand Slaps Back:", "I Can't Believe It's Not Endogenous:",
+  "Hold My Instrument:", "The Dog That Didn't Bark:",
+  "Robustness Check This:", "A Coefficient Too Far:",
+  "Reviewer 2 Was Right:", "The Margin of Terror:",
+  "Clustered at the Vibes Level:", "Not Even Wrong:",
+  "Mostly Harmless?", "Actually, It's More Nuanced:",
+  "The Identification Strategy Is Coming From Inside the House:",
+  "Plot Twist:", "The P-Value Strikes Back:", "Gone With the Welfare:",
+  "To Instrument or Not to Instrument:", "External Validity? Never Heard of Her:",
+  "First Stage? Strong. Second Stage? Concerning."
+];
+
+const journals = [
+  "Quarterly Journal of Questionable Economics",
+  "American Economic Revue (sic)",
+  "Journal of Implausible Econometrics",
+  "Review of Dubious Studies",
+  "Econometrica (Rejected Desk)",
+  "The Journal of Barely Significant Results",
+  "Proceedings of the Academic Wine & Cheese Society",
+  "Review of Economic Daydreams",
+  "Journal of Suspiciously Clean Data",
+  "The Unpublishable Quarterly"
+];
+
+const firstNames = [
+  "A.", "B.", "C.", "D.", "E.", "F.", "G.", "H.", "J.", "K.", "L.", "M.",
+  "N.", "P.", "R.", "S.", "T.", "V.", "W."
+];
+
+const lastNames = [
+  "Smith", "Johnson", "Williams", "Chen", "Kumar", "Mueller", "Johansson",
+  "Petrov", "Nakamura", "Garcia", "O'Brien", "van der Berg", "Kowalski",
+  "Fernandez", "Okafor", "Dubois", "Rossi", "Kim", "Andersen", "Patel",
+  "Shimizu", "Svensson", "MacGregor", "Hoffmann", "Beaumont",
+  "de la Cruz", "Volkov", "Tanaka", "Nielsen", "Aziz"
+];
+
+// ─── PATTERN TEMPLATES ───────────────────────────────────
+
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+const patterns = [
+  // Classic econ
+  () => `The Effect of ${pick(X_nouns)} on ${pick(Y_outcomes)}: Evidence from ${pick(Z_contexts)}`,
+  () => `${pick(X_nouns)} and ${pick(Y_outcomes)}: ${pick(methods)}`,
+  () => `Does ${pick(X_nouns)} Cause ${pick(Y_outcomes)}? ${pick(methods)}`,
+  // Catchy + subtitle
+  () => `${pick(catchy_starts)} ${pick(X_nouns)} and ${pick(Y_outcomes)}`,
+  () => `${pick(catchy_starts)} ${pick(adjectives)} Effects of ${pick(X_nouns)}`,
+  // Revisiting
+  () => `Revisiting the ${pick(adjectives)} Relationship Between ${pick(X_nouns)} and ${pick(Y_outcomes)}`,
+  // Two-part with context
+  () => `${pick(X_nouns)}, ${pick(Y_outcomes)}, and the ${pick(adjectives)} Legacy of ${pick(Z_contexts)}`,
+  // Question format
+  () => `Can ${pick(X_nouns)} Explain ${pick(Y_outcomes)}? Lessons from ${pick(Z_contexts)}`,
+  // Method-forward
+  () => `${pick(methods)}: The ${pick(adjectives)} Impact of ${pick(X_nouns)} on ${pick(Y_outcomes)}`,
+  // Short punchy
+  () => `${pick(X_nouns)} as an Instrument for ${pick(Y_outcomes)}`,
+  // Grandiose
+  () => `The ${pick(adjectives)} Origins of ${pick(Y_outcomes)}: ${pick(X_nouns)} and ${pick(Z_contexts)}`,
+  // Skeptical
+  () => `Is the Effect of ${pick(X_nouns)} on ${pick(Y_outcomes)} ${pick(adjectives)}? A Replication Study`,
+  // Working paper vibes
+  () => `${pick(adjectives)} ${pick(Y_outcomes)} in the Age of ${pick(X_nouns)}: ${pick(methods)}`,
+  // Two X's
+  () => `${pick(X_nouns)}, ${pick(X_nouns)}, and ${pick(Y_outcomes)}: Why ${pick(Z_contexts)} Matters`,
+  // "On" style
+  () => `On the ${pick(adjectives)} Consequences of ${pick(X_nouns)} for ${pick(Y_outcomes)}`,
+];
+
+function generateTitle() {
+  return pick(patterns)();
+}
+
+function generateAuthor() {
+  const n = Math.random() < 0.5 ? 2 : 3;
+  const authors = [];
+  for (let i = 0; i < n; i++) {
+    authors.push(`${pick(firstNames)} ${pick(lastNames)}`);
+  }
+  if (n === 2) return `${authors[0]} and ${authors[1]}`;
+  return `${authors[0]}, ${authors[1]}, and ${authors[2]}`;
+}
+
+function generateYear() {
+  return 2020 + Math.floor(Math.random() * 7);
+}
+
+// ─── DOM + INTERACTION ───────────────────────────────────
+
+const titleDisplay = document.getElementById('titleDisplay');
+const metaLine = document.getElementById('metaLine');
+const authorName = document.getElementById('authorName');
+const journalRef = document.getElementById('journalRef');
+const yearRef = document.getElementById('yearRef');
+const historySection = document.getElementById('historySection');
+const historyList = document.getElementById('historyList');
+const toast = document.getElementById('toast');
+
+let currentTitle = '';
+let history = [];
+let counter = 0;
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+function doGenerate() {
+  titleDisplay.classList.add('fading');
+
+  setTimeout(() => {
+    currentTitle = generateTitle();
+    titleDisplay.textContent = currentTitle;
+    titleDisplay.classList.remove('fading');
+
+    // Meta info
+    const author = generateAuthor();
+    const journal = pick(journals);
+    const year = generateYear();
+    authorName.textContent = author;
+    journalRef.textContent = journal;
+    yearRef.textContent = `${year}, forthcoming (maybe)`;
+    metaLine.style.display = 'flex';
+
+    // History
+    counter++;
+    history.unshift({ num: counter, title: currentTitle });
+    if (history.length > 20) history.pop();
+    renderHistory();
+  }, 250);
+}
+
+function renderHistory() {
+  if (history.length < 2) {
+    historySection.style.display = 'none';
+    return;
+  }
+  historySection.style.display = 'block';
+  historyList.innerHTML = history.slice(1).map(h =>
+    `<li class="history-item" onclick="copyText('${h.title.replace(/'/g, "\\'")}')">
+      <span class="hist-num">${String(h.num).padStart(3, '0')}</span>${h.title}
+    </li>`
+  ).join('');
+}
+
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard'));
+}
+
+function generateCitation() {
+  if (!currentTitle) {
+    showToast('Generate a title first!');
+    return;
+  }
+  const cite = `${authorName.textContent} (${yearRef.textContent.match(/\d{4}/)?.[0] || '2025'}). "${currentTitle}." ${journalRef.textContent}. Working Paper No. ${Math.floor(Math.random()*90000+10000)}.`;
+  navigator.clipboard.writeText(cite).then(() => showToast('Citation copied - your h-index thanks you'));
+}
+
+// Event listeners
+document.getElementById('generateBtn').addEventListener('click', doGenerate);
+document.getElementById('copyBtn').addEventListener('click', () => {
+  if (!currentTitle) { showToast('Generate a title first!'); return; }
+  copyText(currentTitle);
+});
+document.getElementById('citeBtn').addEventListener('click', generateCitation);
+
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && e.target === document.body) {
+    e.preventDefault();
+    doGenerate();
+  }
+});
+
+// Generate one on load
+doGenerate();
+</script>
+</body>
+</html>
